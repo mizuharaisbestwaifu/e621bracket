@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e621 Bracket</title>
+  <style>
+    :root {
+      --bg: #012e57;
+      --bg-dark: #001833;
+      --section: #152f56;
+      --section2: #1f3c67;
+      --border: #2b538e;
+      --text: #e9f1ff;
+      --muted: #9bb0cc;
+      --link: #febb2c;
+      --link-hover: #ffe28a;
+      --yellow: #fc6;
+      --s: #3e9e3e;
+      --q: #e0c040;
+      --e: #e45c5c;
+      --btn: #25477b;
+      --btn-hover: #2f5a9a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    #topbar {
+      background: var(--bg-dark);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #topbar .brand {
+      font-weight: bold;
+      font-size: 16px;
+      color: var(--yellow);
+      letter-spacing: 0.5px;
+    }
+    #topbar .brand span { color: #fff; font-weight: normal; }
+    #topbar nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    #topbar nav a, #topbar nav button.linkish {
+      background: none; border: none; color: var(--link);
+      font: inherit; cursor: pointer; padding: 2px 4px;
+    }
+    #topbar nav a:hover, #topbar nav button.linkish:hover {
+      color: var(--link-hover); text-decoration: underline;
+    }
+    #content {
+      max-width: 980px;
+      margin: 12px auto;
+      padding: 0 10px 30px;
+    }
+    .section {
+      background: var(--section);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .section h3 {
+      background: var(--section2);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--yellow);
+    }
+    .section .body { padding: 10px; }
+    label {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-dark);
+      color: var(--text);
+      font: inherit;
+      margin-bottom: 8px;
+    }
+    input:focus, select:focus { outline: 1px solid var(--link); }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-dark);
+      color: var(--text);
+      padding: 4px 10px;
+      font: inherit;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .chip:hover { background: var(--btn); }
+    .chip.on {
+      background: var(--btn);
+      border-color: var(--link);
+      color: var(--yellow);
+      font-weight: bold;
+    }
+    .btn {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      background: var(--btn);
+      color: var(--text);
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn-primary {
+      background: #8a6a10;
+      border-color: #c9a227;
+      color: #fff8d6;
+    }
+    .btn-primary:hover { background: #a57f14; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+      margin: -4px 0 8px;
+    }
+    .error {
+      background: #4a1515;
+      border: 1px solid var(--e);
+      color: #ffb0b0;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: none;
+      white-space: pre-wrap;
+      font-size: 12px;
+    }
+    .notice {
+      background: #1a3a20;
+      border: 1px solid var(--s);
+      color: #b6e0b6;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .rating-s { color: var(--s); font-weight: bold; }
+    .rating-q { color: var(--q); font-weight: bold; }
+    .rating-e { color: var(--e); font-weight: bold; }
+    .status {
+      text-align: center;
+      padding: 40px 10px;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--link);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .match-header h2 {
+      font-size: 14px;
+      color: var(--yellow);
+    }
+    .progress {
+      height: 4px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .progress > div {
+      height: 100%;
+      background: var(--link);
+      transition: width 0.2s;
+    }
+    .matchup {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .matchup { grid-template-columns: 1fr; }
+      .vs-col { order: -1; text-align: center; padding-top: 0 !important; }
+    }
+    .contender {
+      background: var(--bg-dark);
+      border: 2px solid var(--border);
+    }
+    .contender.picked { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow); }
+    .contender .media-wrap {
+      position: relative;
+      background: #000;
+      text-align: center;
+    }
+    .contender img, .contender video {
+      width: 100%;
+      display: block;
+      max-height: 420px;
+      object-fit: contain;
+      background: #000;
+      margin: 0 auto;
+    }
+    .contender .meta {
+      padding: 5px 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--section);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .contender .actions {
+      padding: 8px;
+      border-top: 1px solid var(--border);
+      background: var(--section2);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .contender .actions .btn-pick {
+      flex: 1;
+      min-width: 120px;
+      background: #8a6a10;
+      border: 1px solid #c9a227;
+      color: #fff8d6;
+      font-weight: bold;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .contender .actions .btn-pick:hover { background: #a57f14; }
+    .contender .actions .btn-link {
+      background: var(--btn);
+      border: 1px solid var(--border);
+      color: var(--link);
+      padding: 8px 10px;
+      font: inherit;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .contender .actions .btn-link:hover { background: var(--btn-hover); color: var(--link-hover); text-decoration: none; }
+    #topbar .brand { cursor: pointer; }
+    #topbar .brand:hover { opacity: 0.9; }
+    .vs-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-weight: bold;
+      font-size: 14px;
+      padding-top: 40%;
+    }
+    .kbd {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 8px;
+    }
+    kbd {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      font-size: 11px;
+    }
+    .result {
+      text-align: center;
+      padding: 16px 0;
+    }
+    .result h2 {
+      color: var(--yellow);
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    .result-card {
+      display: inline-block;
+      background: var(--bg-dark);
+      border: 2px solid var(--link);
+      max-width: 380px;
+      margin: 12px auto;
+      text-align: left;
+    }
+    .result-card img, .result-card video {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      background: #000;
+      display: block;
+    }
+    .result-card .meta { padding: 8px; }
+    .tags { margin-top: 4px; }
+    .tag {
+      display: inline-block;
+      background: var(--section2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      margin: 1px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    #footer {
+      text-align: center;
+      padding: 16px 10px;
+      color: var(--muted);
+      font-size: 11px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+  <div id="topbar">
+    <div class="brand">e621 <span>Bracket</span></div>
+    <nav>
+      <button class="linkish" onclick="show('setup')">New search</button>
+      <a href="https://e621.net" target="_blank" rel="noopener">e621.net</a>
+    </nav>
+  </div>
+
+  <div id="content">
+    <section id="view-setup" class="view active">
+      <div class="notice">
+        Run via a local server for best results:
+        <code>python -m http.server 8080</code>
+        then open <code>http://localhost:8080/live.html</code>
+      </div>
+
+      <div id="err" class="error"></div>
+
+      <div class="section">
+        <h3>Search</h3>
+        <div class="body">
+          <label>Extra tags (optional)</label>
+          <input type="text" id="extra-tags" placeholder="e.g. wolf canine score:&gt;50" />
+          <p class="hint">Orientation + rating are added automatically. Add species or other tags here.</p>
+
+          <label>Favorites pool (optional)</label>
+          <input type="text" id="fav-user" placeholder="e621 username — leave blank for site-wide search" />
+          <p class="hint">If set, the bracket is built only from that user's favorites (<code>fav:username</code>). Orientation/rating/media filters still apply.</p>
+
+          <label>Randomization</label>
+          <div class="option-row" id="random-row">
+            <button type="button" class="chip on" data-v="random" onclick="setChip('random', this)">True random</button>
+            <button type="button" class="chip" data-v="score" onclick="setChip('random', this)">Top score</button>
+            <button type="button" class="chip" data-v="recent" onclick="setChip('random', this)">Recent</button>
+          </div>
+          <p class="hint">True random uses <code>order:random</code> so each run pulls a different set. Top score always favors popular posts.</p>
+
+          <div class="grid2">
+            <div>
+              <label>Orientation</label>
+              <div class="option-row" id="orient-row">
+                <button type="button" class="chip on" data-v="gay" onclick="setChip('orient', this)">Gay</button>
+                <button type="button" class="chip" data-v="straight" onclick="setChip('orient', this)">Straight</button>
+                <button type="button" class="chip" data-v="mix" onclick="setChip('orient', this)">Mix</button>
+              </div>
+            </div>
+            <div>
+              <label>Rating (matched)</label>
+              <div class="option-row" id="rating-row">
+                <button type="button" class="chip" data-v="s" onclick="setChip('rating', this)"><span class="rating-s">Safe</span></button>
+                <button type="button" class="chip" data-v="q" onclick="setChip('rating', this)"><span class="rating-q">Questionable</span></button>
+                <button type="button" class="chip on" data-v="e" onclick="setChip('rating', this)"><span class="rating-e">Explicit</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div>
+              <label>Media type</label>
+              <div class="option-row" id="media-row">
+                <button type="button" class="chip on" data-v="image" onclick="setChip('media', this)">Images</button>
+                <button type="button" class="chip" data-v="video" onclick="setChip('media', this)">Videos</button>
+                <button type="button" class="chip" data-v="gif" onclick="setChip('media', this)">GIFs</button>
+                <button type="button" class="chip" data-v="any" onclick="setChip('media', this)">Any</button>
+              </div>
+            </div>
+            <div>
+              <label>Pool size</label>
+              <select id="size">
+                <option value="8">8</option>
+                <option value="16" selected>16</option>
+                <option value="32">32</option>
+                <option value="64">64</option>
+                <option value="128">128</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Game mode</h3>
+        <div class="body">
+          <div class="option-row" id="mode-row">
+            <button type="button" class="chip on" data-v="bracket" onclick="setChip('mode', this)">Classic Bracket</button>
+            <button type="button" class="chip" data-v="winner-stays" onclick="setChip('mode', this)">Winner Stays</button>
+            <button type="button" class="chip" data-v="this-or-that" onclick="setChip('mode', this)">This or That</button>
+            <button type="button" class="chip" data-v="video-bracket" onclick="setChip('mode', this)">Video vs Video</button>
+          </div>
+          <p class="hint"><strong>Video vs Video</strong> forces webm/mp4 only.</p>
+          <button class="btn btn-primary" id="btn-go" onclick="launch()" style="margin-top:6px;">Search &amp; Start</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Presets</h3>
+        <div class="body">
+          <div class="option-row">
+            <button class="btn" onclick="quick('gay','e','image')">Gay Explicit</button>
+            <button class="btn" onclick="quick('straight','e','image')">Straight Explicit</button>
+            <button class="btn" onclick="quick('mix','e','image')">Mix Explicit</button>
+            <button class="btn" onclick="quick('gay','s','image')">Gay Safe</button>
+            <button class="btn" onclick="quick('straight','s','image')">Straight Safe</button>
+            <button class="btn" onclick="quick('gay','e','video')">Gay Videos</button>
+            <button class="btn" onclick="quick('gay','e','gif')">Gay GIFs</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-loading" class="view">
+      <div class="status">
+        <div class="spinner"></div>
+        <p id="load-text">Fetching posts from e621…</p>
+      </div>
+    </section>
+
+    <section id="view-play" class="view">
+      <div class="match-header">
+        <h2 id="title">Match</h2>
+        <span id="counter" style="color:var(--muted)"></span>
+      </div>
+      <div class="progress"><div id="bar" style="width:0%"></div></div>
+      <div class="matchup" id="matchup"></div>
+      <p class="kbd"><kbd>&larr;</kbd> / <kbd>A</kbd> left · <kbd>&rarr;</kbd> / <kbd>D</kbd> right</p>
+    </section>
+
+    <section id="view-result" class="view">
+      <div class="result">
+        <h2 id="res-title">Winner</h2>
+        <p id="res-sub" style="color:var(--muted)"></p>
+        <div class="result-card" id="res-card"></div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="launch()">Play again</button>
+          <button class="btn" onclick="show('setup')">New search</button>
+          <a id="e6-link" class="btn" target="_blank" rel="noopener">View on e621</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="footer">
+    Unofficial fan tool · Not affiliated with e621 · Respect rate limits · Content &copy; respective artists
+  </div>
+
+  <script>
+    const CLIENT = 'e621-bracket/2.0 (by anonymous)';
+    const state = { orient: 'gay', rating: 'e', media: 'image', mode: 'bracket', random: 'random' };
+    let posts = [];
+    let bracket = [], winners = [], current = 0;
+    let totalPlayed = 0, totalExpected = 0;
+    let champ = null, streak = 0, pool = [];
+    let onPick = null;
+
+    function show(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+    }
+
+    function setChip(group, el) {
+      const row = document.getElementById(group + '-row');
+      row.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      el.classList.add('on');
+      state[group] = el.dataset.v;
+      if (group === 'mode' && state.mode === 'video-bracket') {
+        state.media = 'video';
+        document.querySelectorAll('#media-row .chip').forEach(c => {
+          c.classList.toggle('on', c.dataset.v === 'video');
+        });
+      }
+    }
+
+    function quick(orient, rating, media) {
+      state.orient = orient;
+      state.rating = rating;
+      state.media = media;
+      document.querySelectorAll('#orient-row .chip').forEach(c => c.classList.toggle('on', c.dataset.v === orient));
+      document.querySelectorAll('#rating-row .chip').forEach(c => c.classList.toggle('on', c.dataset.v === rating));
+      document.querySelectorAll('#media-row .chip').forEach(c => c.classList.toggle('on', c.dataset.v === media));
+      launch();
+    }
+
+    function buildTags() {
+      const parts = [];
+      const favUser = (document.getElementById('fav-user').value || '').trim();
+      if (favUser) {
+        parts.push('fav:' + favUser.replace(/\s+/g, '_'));
+      }
+
+      const media = state.mode === 'video-bracket' ? 'video' : state.media;
+
+      // Orientation — keep video searches a bit looser (male/male alone is enough for gay)
+      if (state.orient === 'gay') {
+        if (media === 'video') parts.push('male/male');
+        else parts.push('gay', 'male/male');
+      } else if (state.orient === 'straight') {
+        parts.push('male/female', '-male/male');
+      }
+
+      // Rating
+      if (state.rating === 's') parts.push('rating:s');
+      else if (state.rating === 'q') parts.push('rating:q');
+      else parts.push('rating:e');
+
+      parts.push('-young', '-cub');
+
+      // Media — e621 metatags
+      if (media === 'image') {
+        parts.push('-type:webm', '-type:mp4', '-animated');
+      } else if (media === 'video') {
+        // type:webm matches almost all video posts on e621
+        parts.push('type:webm');
+      } else if (media === 'gif') {
+        parts.push('type:gif');
+      }
+
+      const extra = (document.getElementById('extra-tags').value || '').trim();
+      if (extra) parts.push(extra);
+
+      // Ordering
+      if (!/order:/.test(extra)) {
+        if (state.random === 'random') {
+          // order:random is enough; randseed is optional and some clients choke on it
+          parts.push('order:random');
+        } else if (state.random === 'recent') {
+          parts.push('order:id');
+        } else {
+          parts.push('order:score');
+        }
+      }
+      return parts.join(' ');
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function mediaUrl(p) {
+      const files = p.files || {};
+      const meta = files.meta || {};
+      const ext = (meta.ext || '').toLowerCase();
+      const original = files.original || {};
+      const sample = files.sample || {};
+      const preview = files.preview || {};
+      const video = files.video || {};
+      const poster = sample.jpg || sample.webp || preview.jpg || preview.webp || null;
+
+      const isVideo = ext === 'webm' || ext === 'mp4' || video.has === true;
+
+      if (isVideo) {
+        // Prefer MP4 samples — Safari / iOS cannot play webm
+        var vurl = null;
+        try {
+          if (video.samples) {
+            if (video.samples['480p'] && video.samples['480p'].url) vurl = video.samples['480p'].url;
+            else if (video.samples['720p'] && video.samples['720p'].url) vurl = video.samples['720p'].url;
+          }
+          if (!vurl && video.variants && video.variants.mp4 && video.variants.mp4.url) {
+            vurl = video.variants.mp4.url;
+          }
+          if (!vurl && video.original && video.original.url) vurl = video.original.url;
+        } catch (e) {}
+        if (!vurl) vurl = original.url || null;
+
+        // md5 fallback
+        if (!vurl && meta.md5 && meta.ext) {
+          var md5 = meta.md5;
+          vurl = 'https://static1.e621.net/data/' + md5.slice(0, 2) + '/' + md5.slice(2, 4) + '/' + md5 + '.' + meta.ext;
+        }
+        return { type: 'video', url: vurl, poster: poster, ext: ext || 'webm' };
+      }
+
+      if (ext === 'gif') {
+        return { type: 'image', url: original.url || sample.jpg || sample.webp || null, poster: null, ext: 'gif' };
+      }
+
+      var iurl = sample.jpg || sample.webp || original.url || null;
+      if (!iurl && meta.md5 && meta.ext) {
+        var m = meta.md5;
+        iurl = 'https://static1.e621.net/data/' + m.slice(0, 2) + '/' + m.slice(2, 4) + '/' + m + '.' + meta.ext;
+      }
+      return { type: 'image', url: iurl, poster: null, ext: ext };
+    }
+
+    function isUsable(p, wantVideo) {
+      const files = p.files || {};
+      const ext = ((files.meta || {}).ext || '').toLowerCase();
+      const hasVideo = !!(files.video && (files.video.has || files.video.original || files.video.samples));
+      if (wantVideo || state.media === 'video' || state.mode === 'video-bracket') {
+        return ext === 'webm' || ext === 'mp4' || hasVideo;
+      }
+      if (state.media === 'image') return ext !== 'webm' && ext !== 'mp4';
+      if (state.media === 'gif') return ext === 'gif';
+      return true;
+    }
+
+    function normalize(p) {
+      const stats = p.stats || {};
+      const score = stats.score || {};
+      let tags = [];
+      if (Array.isArray(p.tags)) tags = p.tags.slice(0, 10);
+      else if (p.tags && typeof p.tags === 'object') tags = (p.tags.general || []).slice(0, 10);
+      const m = mediaUrl(p);
+      return {
+        id: p.id,
+        rating: p.rating || state.rating,
+        score_up: score.up || score.total || 0,
+        fav_count: stats.fav_count || 0,
+        mediaType: m.type,
+        url: m.url,
+        poster: m.poster || null,
+        ext: m.ext || '',
+        tags
+      };
+    }
+
+    async function fetchPosts(tags, limit, wantVideo) {
+      const results = [];
+      let page = 1;
+      const per = Math.min(100, limit);
+      while (results.length < limit) {
+        const url = new URL('https://e621.net/posts.json');
+        url.searchParams.set('tags', tags);
+        url.searchParams.set('limit', String(Math.min(limit - results.length + 10, per)));
+        url.searchParams.set('page', String(page));
+        url.searchParams.set('_client', CLIENT);
+        document.getElementById('load-text').textContent = 'Fetching page ' + page + '… (' + results.length + '/' + limit + ')';
+        const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('e621 API error ' + res.status);
+        const data = await res.json();
+        const batch = Array.isArray(data) ? data : (data.posts || []);
+        if (!batch.length) break;
+        for (const p of batch) {
+          if (isUsable(p, wantVideo)) {
+            const n = normalize(p);
+            if (n.url) results.push(n);
+          }
+        }
+        page++;
+        if (results.length < limit) await sleep(700);
+        if (page > 25) break;
+      }
+      return results.slice(0, limit);
+    }
+
+    async function launch() {
+      const err = document.getElementById('err');
+      err.style.display = 'none';
+      const btn = document.getElementById('btn-go');
+      btn.disabled = true;
+
+      const tags = buildTags();
+      const size = parseInt(document.getElementById('size').value, 10) || 16;
+      const wantVideo = state.mode === 'video-bracket' || state.media === 'video';
+
+      show('loading');
+      document.getElementById('load-text').textContent = 'Searching e621…\n' + tags;
+
+      try {
+        console.log('[bracket] tags:', tags, 'wantVideo:', wantVideo, 'state:', JSON.stringify(state));
+        posts = await fetchPosts(tags, Math.min(size + 40, 280), wantVideo);
+
+        // Broaden video search if needed
+        if (wantVideo && posts.length < Math.min(size, 8)) {
+          document.getElementById('load-text').textContent = 'Few videos found, broadening search…';
+          var broad = tags.replace(/type:webm/g, 'animated -type:gif');
+          if (broad === tags) broad = tags + ' animated';
+          // drop orientation if still sparse
+          var more = await fetchPosts(broad, Math.min(size + 40, 280), true);
+          posts = posts.concat(more);
+          if (posts.length < 2) {
+            var broad2 = 'type:webm rating:' + state.rating + ' -young order:score';
+            more = await fetchPosts(broad2, Math.min(size + 20, 100), true);
+            posts = posts.concat(more);
+          }
+        }
+
+        // dedupe
+        const seen = new Set();
+        posts = posts.filter(function(p) {
+          if (!p || !p.url || seen.has(p.id)) return false;
+          seen.add(p.id);
+          return true;
+        });
+        posts = shuffle(posts).slice(0, size);
+
+        console.log('[bracket] loaded', posts.length, posts.slice(0, 3));
+
+        if (posts.length < 2) {
+          throw new Error(
+            'Not enough posts found (' + posts.length + '). Query was:\n' + tags +
+            '\nTry: Media=Videos, Orientation=Mix, or clear Extra tags / Favorites.'
+          );
+        }
+
+        document.getElementById('load-text').textContent = 'Loaded ' + posts.length + ' posts — starting…';
+        await sleep(200);
+
+        if (state.mode === 'bracket' || state.mode === 'video-bracket') startBracket();
+        else if (state.mode === 'winner-stays') startWinnerStays();
+        else startThisOrThat();
+      } catch (e) {
+        console.error(e);
+        err.textContent = e.message || String(e);
+        err.style.display = 'block';
+        show('setup');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function shuffle(a) {
+      a = [...a];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startBracket() {
+      const list = shuffle(posts);
+      winners = []; current = 0;
+      totalPlayed = 0; totalExpected = list.length - 1;
+      beginRound(list);
+    }
+
+    function beginRound(list) {
+      bracket = []; winners = []; current = 0;
+      for (let i = 0; i < list.length; i += 2) {
+        if (i + 1 < list.length) bracket.push([list[i], list[i + 1]]);
+        else winners.push(list[i]);
+      }
+      renderBracket();
+    }
+
+    function roundName(n) {
+      if (n <= 2) return 'Final';
+      if (n <= 4) return 'Semifinals';
+      if (n <= 8) return 'Quarterfinals';
+      return 'Round of ' + n;
+    }
+
+    function renderBracket() {
+      if (current >= bracket.length) {
+        if (winners.length === 1) {
+          showResult(winners[0], state.mode === 'video-bracket' ? 'Video Bracket Champion' : 'Bracket Champion');
+          return;
+        }
+        beginRound(winners);
+        return;
+      }
+      const L = bracket[current][0], R = bracket[current][1];
+      document.getElementById('title').textContent = roundName(bracket.length * 2);
+      document.getElementById('counter').textContent = 'Match ' + (current + 1) + ' / ' + bracket.length;
+      const pct = totalExpected ? Math.round((totalPlayed / totalExpected) * 100) : 0;
+      document.getElementById('bar').style.width = pct + '%';
+      drawMatch(L, R, function(side) {
+        winners.push(side === 'left' ? L : R);
+        totalPlayed++;
+        current++;
+        setTimeout(renderBracket, 200);
+      });
+      show('play');
+    }
+
+    function startWinnerStays() {
+      pool = shuffle(posts);
+      champ = pool.pop();
+      streak = 0;
+      nextChallenger();
+    }
+
+    function nextChallenger() {
+      if (pool.length === 0) {
+        showResult(champ, 'Undefeated · streak ' + streak);
+        return;
+      }
+      const ch = pool.pop();
+      document.getElementById('title').textContent = 'Winner Stays';
+      document.getElementById('counter').textContent = 'Streak ' + streak + ' · ' + pool.length + ' left';
+      document.getElementById('bar').style.width = Math.round((streak / Math.max(posts.length - 1, 1)) * 100) + '%';
+      drawMatch(champ, ch, function(side) {
+        if (side === 'left') streak++;
+        else { champ = ch; streak = 1; }
+        setTimeout(nextChallenger, 200);
+      });
+      show('play');
+    }
+
+    function startThisOrThat() {
+      pool = shuffle(posts);
+      totalPlayed = 0;
+      nextRandom();
+    }
+
+    function nextRandom() {
+      if (pool.length < 2) pool = shuffle(posts);
+      const a = pool.pop(), b = pool.pop();
+      document.getElementById('title').textContent = 'This or That';
+      document.getElementById('counter').textContent = 'Votes: ' + totalPlayed;
+      document.getElementById('bar').style.width = '0%';
+      drawMatch(a, b, function() {
+        totalPlayed++;
+        setTimeout(nextRandom, 200);
+      });
+      show('play');
+    }
+
+    function mediaTag(post) {
+      if (post.mediaType === 'video') {
+        var poster = post.poster ? ' poster="' + post.poster + '"' : '';
+        var src = post.url || '';
+        // Explicit type helps some browsers
+        var isMp4 = /\.mp4($|\?)/i.test(src);
+        return '<div class="media-wrap">' +
+          '<video' + poster + ' controls playsinline preload="metadata" style="width:100%;max-height:420px;background:#000;">' +
+          '<source src="' + src + '" type="' + (isMp4 ? 'video/mp4' : 'video/webm') + '">' +
+          'Video not supported. <a href="' + src + '" target="_blank" rel="noopener">Open file</a>' +
+          '</video>' +
+          '<div style="padding:4px;font-size:11px;color:var(--muted);word-break:break-all;">' +
+          '<a href="' + src + '" target="_blank" rel="noopener">Direct video file</a>' +
+          '</div></div>';
+      }
+      return '<div class="media-wrap"><a href="' + post.url + '" target="_blank" rel="noopener" title="Open full image">' +
+        '<img src="' + post.url + '" alt="#' + post.id + '" /></a></div>';
+    }
+
+    function ratingClass(r) {
+      if (r === 's') return 'rating-s';
+      if (r === 'q') return 'rating-q';
+      return 'rating-e';
+    }
+
+    function cardHtml(side, post) {
+      return '<div class="contender" id="' + side + '">' +
+        mediaTag(post) +
+        '<div class="meta">' +
+          '<span><strong>#' + post.id + '</strong> <span class="' + ratingClass(post.rating) + '">' + (post.rating || '').toUpperCase() + '</span></span>' +
+          '<span style="color:var(--muted)">↑' + post.score_up + ' · ★' + post.fav_count + '</span>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button type="button" class="btn-pick" onclick="pick(\'' + side + '\')">Pick this one</button>' +
+          '<a class="btn-link" href="https://e621.net/posts/' + post.id + '" target="_blank" rel="noopener">Source</a>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function drawMatch(left, right, cb) {
+      onPick = cb;
+      document.getElementById('matchup').innerHTML =
+        cardHtml('left', left) +
+        '<div class="vs-col">VS</div>' +
+        cardHtml('right', right);
+    }
+
+    function pick(side) {
+      var el = document.getElementById(side);
+      if (el) el.classList.add('picked');
+      document.querySelectorAll('#matchup video').forEach(function(v) { try { v.pause(); } catch (e) {} });
+      if (onPick) onPick(side);
+    }
+
+    function showResult(post, sub) {
+      document.getElementById('res-title').textContent = state.mode === 'winner-stays' ? 'King of the Hill' : 'Winner';
+      document.getElementById('res-sub').textContent = sub || '';
+      document.getElementById('res-card').innerHTML =
+        mediaTag(post) +
+        '<div class="meta"><strong>Post #' + post.id + '</strong> ' +
+        '<span class="' + ratingClass(post.rating) + '">' + (post.rating || '').toUpperCase() + '</span>' +
+        '<div style="color:var(--muted);margin-top:3px;">Score ' + post.score_up + ' · Favs ' + post.fav_count + '</div>' +
+        '<div class="tags">' + (post.tags || []).map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('') + '</div>' +
+        '<div style="margin-top:8px;"><a class="btn-link" href="https://e621.net/posts/' + post.id + '" target="_blank" rel="noopener">Open on e621</a></div></div>';
+      document.getElementById('e6-link').href = 'https://e621.net/posts/' + post.id;
+      show('result');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (!document.getElementById('view-play').classList.contains('active')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') pick('left');
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') pick('right');
+    });
+  </script>
+</body>
+</html>
